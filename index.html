@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><head>
     <meta charset="UTF-8"><title>Bloons iOS Video Archive</title>
-    <link rel="icon" type="image/png" href="icon.png">
+    <link rel="icon" type="image/png" href="Icon.png">
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Shantell+Sans:ital,wght@0,300..800;1,300..800&display=swap');
         body {
@@ -40,14 +40,17 @@
             width: 100vw;
             height: 100vh;
         }
-        #levelContainer {
-            margin: 0 auto;
+        .levelContainer {
+            position: absolute;
+            left: calc(50vw - 490px);
+            top: calc(50vh - 220px);
             width: 980px;
             height: 530px;
             display: grid;
             grid-template-columns: repeat(9, 1fr);
             grid-auto-rows: 80px;
             gap: 10px;
+            transition: left 0.7s ease-out;
         }
         .level {
             display: grid;
@@ -153,7 +156,9 @@
         <h2 id="tabLeft">&lt;&lt;&lt; <span id="prevPack">Menu</span></h2>
         <h2 id="tabRight"><span id="nextPack">Pack 2</span> &gt;&gt;&gt;</h2>
         <h1>Level Pack <span id="currentPack">1</span></h1>
-        <div id="levelContainer"></div>
+        <div class="levelContainer" id="levelContainer0"></div>
+        <div class="levelContainer" id="levelContainer1"></div>
+        <div class="levelContainer" id="levelContainer2"></div>
         <div id="tooltip"></div>
     </div>
     <video hidden id="video" width=480 height=320 controls loop></video>
@@ -163,22 +168,30 @@
         const tooltip = gid('tooltip');
         const video = gid('video');
 
-        const names = ['Pop it!','Unexpected','Reflections','Limpet','Split Shot','Over and Out','On the Rebound','Backboard','Way Home','Up and Away','Umbrella','Bouncy Tunnel','Flush','Funnel of Fun','Frozen Bloon','Happity','Boomerang','Zap','Box o Tacks','Ice Cave','Two Shots','Outback','Free Dart','Melting Steel','Fire and Ice','Run Away','Sunroof','Hard Core','Allsorts','Skim the Top','Frozen Helium','Pinball','Under the Lid','Free Lunch','Close Shave','Angle Chain','Crunch Time','Icecream Sandwich','Split Decision','Helium Juggle','The Fortress','Order and Chaos','Slice n Ice','Lean and Mean','Fragility','Hiss and Roar','Just So','Bonanza','Psychosis','Sleight of Hand'];
+        const names = [
+            ['Pop it!','Unexpected','Reflections','Limpet','Split Shot','Over and Out','On the Rebound','Backboard','Way Home','Up and Away','Umbrella','Bouncy Tunnel','Flush','Funnel of Fun','Frozen Bloon','Happity','Boomerang','Zap','Box o Tacks','Ice Cave','Two Shots','Outback','Free Dart','Melting Steel','Fire and Ice','Run Away','Sunroof','Hard Core','Allsorts','Skim the Top','Frozen Helium','Pinball','Under the Lid','Free Lunch','Close Shave','Angle Chain','Crunch Time','Icecream Sandwich','Split Decision','Helium Juggle','The Fortress','Order and Chaos','Slice n Ice','Lean and Mean','Fragility','Hiss and Roar','Just So','Bonanza','Psychosis','Sleight of Hand'],
+            ['Seven Squared','Earthquake','Sweet Spot','Jellyfish','Shapes','Puzzle Pieces','Bowman','Hammerfall','Heat Seeker','Tumbledown','Up and Down','Kite','Flower Pop','Waterfall','Can Opener','Big Cookie','Big Split','Down the Drain','Narrow Escape','Burning Bridges','Frozen Trio','Layers','Operation','Outer Limits','On Thin Ice','Mystery Boxes','Sabrefication','Roundabout','Line Drive','Leave No Trace','Firewall','Double Arch','Apple Baskets','Hurdles','The Factory','Crawl Space','Cherry Bomb','Gymnastics','Ice Selection','Bottoms Up','Off the Rebound','Weigh Scale','Little Dipper','Sharpshooter','Triple Threat','Get the Bow','Vertex Beta','Accuracy','Brain Challenge','Legend'],
+            ['Fried Monkey','Treasure Map','Leap Frog','Happy Pop','Monkey Boom','Totem Pole','Lava Pool','Butterfly','Castle','Box Cutter','Goal Posts','Below Deck','Rate of Return','Bunny Ears','Junkyard','Tug Boat','Maneuver','Weak Spot','Ice Diamond','Concussive Blast','Show Stopper','Sand Traps','Diode','Big Fish','Equalizer','Precision','Leave no Trace 2','Frozen Minefield','Angle Test','Jambalaya','Bulldozer','Reload','Panic Switch','Stretch!','Anticipation','Isotropic','Spike Bop','Pick the Lock','Permeate','Intrusion','Infinite','Boom Box','Get the Bow 2','Ouchie Stars','Helping Hands','Helium Hijinks','Ancient Ruin','Jail Break','Steps of Time','Namaste']
+        ];
         let pack = 0;
+        let alerted = false;
 
         function buildLevels() {
-            gid('levelContainer').innerHTML = '';
-            for (let i = 0; i < 50; i++) {
-                let level = document.createElement('div');
-                level.classList.add('level');
-                level.style.backgroundColor = i%2==0?'#42AAF1':'#F5DB92';;
-                level.textContent = i+1;
-                level.onclick = () => {
-                    openVideo(i)
+            const levelColors = [['#F5DB92','#42AAF1'],['#C180C6','#83CD82'],['#C180C6','#F5DB92']];
+            for (let packIdx = 0; packIdx < 3; packIdx++) {
+                gid(`levelContainer${packIdx}`).innerHTML = '';
+                for (let i = 0; i < 50; i++) {
+                    let level = document.createElement('div');
+                    level.classList.add('level');
+                    level.style.backgroundColor = levelColors[packIdx][+!!(i%2)];
+                    level.textContent = i+1;
+                    level.onclick = () => {
+                        openVideo(i)
+                    };
+                    gid(`levelContainer${packIdx}`).appendChild(level);
+                    setTimeout(()=>{level.style.transform = 'translateY(0px)'}, (50-i)*30);
                 };
-                gid('levelContainer').appendChild(level);
-                setTimeout(()=>{level.style.transform = 'translateY(0px)'}, (50-i)*30);
-            };
+            }
         };
         
         document.addEventListener('mousemove', (e)=>{
@@ -189,7 +202,7 @@
                 tooltip.style.left = `${e.clientX}px`;
                 tooltip.style.top = `${e.clientY}px`;
                 tooltip.style.backgroundColor = hovered.style.backgroundColor;
-                tooltip.textContent = `Level ${hovered.textContent}: ${names[parseInt(hovered.textContent)-1]}`;
+                tooltip.textContent = `Level ${hovered.textContent}: ${names[pack-1][parseInt(hovered.textContent)-1]}`;
             } else {
                 tooltip.style.transition = 'opacity 1s ease-in';
                 tooltip.style.opacity = 0;
@@ -227,7 +240,11 @@
                 '\n'+ 'The videos are recorded with Light Touch on a 2nd Gen iPod Touch.'+
                 '\n'+ '-Site made by NerdBoy628')
                 return;
-            }
+            };
+            if (!alerted && (x == 2 || x == 3)) {
+                alert("Videos for packs 2 and 3 haven't been recorded yet!");
+                alerted = true;
+            };
             if (x == 0 || x == 4) {
                 pack = 0;
                 gid('mainMenu').hidden = false;
@@ -242,10 +259,10 @@
                 gid('prevPack').textContent = [,'Menu', 'Pack 1', 'Pack 2'][pack];
                 gid('nextPack').textContent = [,'Pack 2', 'Pack 3', 'Menu'][pack];
                 gid('currentPack').textContent = pack;
+                for (let container = 1; container < 4; container++) {
+                    gid(`levelContainer${container-1}`).style.left = `calc(${(container-pack)*100+50}vw - 490px)`
+                };
             };
-            if (pack == 2 || pack == 3) {
-                alert("Videos for packs 2 and 3 haven't been recorded yet!")
-            }
         };
 
         gid('tabLeft').onclick = ()=>{ openMenu(pack-1) };
