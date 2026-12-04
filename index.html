@@ -82,6 +82,9 @@
             top: calc(50vh - 160px);
             box-shadow: 0px 0px 30px black, 0px 0px 0px 100vw #0007;
             border-radius: 10px;
+            transition: opacity 0.2s linear, transform 0.2s ease-out;
+            transform: scale(0.9);
+            opacity: 0;
         }
         .logo {
             position: absolute;
@@ -196,18 +199,23 @@
         function openVideo(i) {
             if (video.hidden) {
                 video.hidden = false;
+                setTimeout(()=>{video.style.opacity = 1;video.style.transform = 'scale(1)'}, 1);
                 video.src = `vidpack1/${i+1}_${names[i].toLowerCase().replace(/[^a-z\s]/gi, '').replaceAll(' ','-')}.mp4`;
                 video.load();
                 video.play();
             } else {
-                video.hidden = true;
+                video.style.opacity = 0;
+                video.style.transform = 'scale(0.9)';
+                setTimeout(()=>{video.hidden = true}, 200);
                 video.pause();
             }
         };
 
         document.addEventListener('click', (e)=>{
             if (!video.hidden && e.target.className != 'level' && e.target.id != 'video') {
-                video.hidden = true;
+                video.style.opacity = 0;
+                video.style.transform = 'scale(0.9)';
+                setTimeout(()=>{video.hidden = true}, 200);
                 video.pause();
             }
         });
