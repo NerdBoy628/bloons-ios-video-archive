@@ -1,0 +1,247 @@
+<!DOCTYPE html><html lang="en"><head>
+    <meta charset="UTF-8"><title>Bloons iOS Video Archive</title>
+    <link rel="icon" type="image/png" href="icon.png">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Shantell+Sans:ital,wght@0,300..800;1,300..800&display=swap');
+        body {
+            overflow: hidden;
+            height: 100vh;
+            background-image: linear-gradient(to bottom, #219FF5, #DBE9F5);
+            font-family: "Shantell Sans", "Comic Sans MS", "Comic Sans", cursive;
+            -webkit-text-stroke: 0.2em white;
+            paint-order: stroke fill;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        h1 {
+            margin-top: calc(50vh - 319px);
+            text-align: center;
+            font-size: 40px;
+            -webkit-text-stroke: 0.2em white;
+        }
+        #tabLeft {
+            position: absolute;
+            left: 40px;
+            top: 20px;
+        }
+        #tabRight {
+            position: absolute;
+            right: 40px;
+            top: 20px;
+        }
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+        #mainMenu, #levelSelect {
+            position: absolute;
+            left: 0px;
+            top: 0px;
+            width: 100vw;
+            height: 100vh;
+        }
+        #levelContainer {
+            margin: 0 auto;
+            width: 980px;
+            height: 530px;
+            display: grid;
+            grid-template-columns: repeat(9, 1fr);
+            grid-auto-rows: 80px;
+            gap: 10px;
+        }
+        .level {
+            display: grid;
+            align-items: center;
+            width: 100px;
+            height: 80px;
+            box-shadow: inset 0px 0px 15px 5px white, 0px 0px 15px #0002;
+            font-size: 30px;
+            text-align: center;
+            transform: translateY(-100vh);
+            transition: transform 0.7s ease-out;
+        }
+        @keyframes slidein {
+            to {
+                transform: translateY(0);
+            }
+        }
+        #tooltip {
+            pointer-events: none;
+            position: absolute;
+            top: 0px;
+            width: fit-content;
+            height: fit-content;
+            padding: 10px;
+            box-shadow: inset 0px 0px 10px 0px white, 0px 0px 20px #0008;
+            font-size: 25px;
+            opacity: 0;
+        }
+        video {
+            position: absolute;
+            left: calc(50vw - 240px);
+            top: calc(50vh - 160px);
+            box-shadow: 0px 0px 30px black, 0px 0px 0px 100vw #0007;
+            border-radius: 10px;
+        }
+        .logo {
+            position: absolute;
+            top: calc(50vh - 300px);
+            width: 200px;
+            height: 128px;
+            object-fit: cover;
+        }
+        .logoLeft {
+            right: 50vw;
+            object-position: left;
+            transform-origin: right center;
+            animation: stretchLeft 3s ease-in-out infinite;
+        }
+        .logoRight {
+            left: 50vw;
+            object-position: right;
+            transform-origin: left center;
+            animation: stretchRight 3s ease-in-out infinite;
+        }
+        @keyframes stretchLeft {
+            0% { transform: none }
+            50% { transform: scaleX(1.5) perspective(100px) rotateY(-10deg) }
+            100% { transform: none }
+        }
+        @keyframes stretchRight {
+            0% { transform: none }
+            50% { transform: scaleX(1.5) perspective(100px) rotateY(10deg) }
+            100% { transform: none }
+        }
+        .menuButtons {
+            position: absolute;
+            left: 0px;
+            top: calc(50vh - 100px);
+            width: 100vw;
+            display: grid;
+            place-items: center;
+        }
+        .menuButton {
+            width: 300px;
+            height: 80px;
+            margin-bottom: 10px;
+            background-image: linear-gradient(to bottom, #56A9E9, #0139C6);
+            box-shadow: inset 0px 5px 2px white, inset 0px -5px 2px #0008;
+            border-radius: 20px;
+            display: grid;
+            align-items: center;
+            text-align: center;
+            font-size: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div id="mainMenu">
+        <img class="logo logoLeft" src="logo.png">
+        <img class="logo logoRight" src="logo.png">
+        <h2 style="position: absolute; text-align: center; top: calc(50vh - 200px); width: 100vw; font-size: 30px">Video Archive</h2>
+        <div class="menuButtons">
+            <div class="menuButton" onclick="openMenu(1)">Level Pack 1</div>
+            <div class="menuButton" onclick="openMenu(2)">Level Pack 2</div>
+            <div class="menuButton" onclick="openMenu(3)">Level Pack 3</div>
+            <div class="menuButton" onclick="openMenu(0)">About</div>
+        </div>
+    </div>
+    <div hidden id="levelSelect">
+        <h2 id="tabLeft">&lt;&lt;&lt; <span id="prevPack">Menu</span></h2>
+        <h2 id="tabRight"><span id="nextPack">Pack 2</span> &gt;&gt;&gt;</h2>
+        <h1>Level Pack <span id="currentPack">1</span></h1>
+        <div id="levelContainer"></div>
+        <div id="tooltip"></div>
+    </div>
+    <video hidden id="video" width=480 height=320 controls loop></video>
+    <script>
+        function gid(x) {return document.getElementById(x)};
+
+        const tooltip = gid('tooltip');
+        const video = gid('video');
+
+        const names = ['Pop it!','Unexpected','Reflections','Limpet','Split Shot','Over and Out','On the Rebound','Backboard','Way Home','Up and Away','Umbrella','Bouncy Tunnel','Flush','Funnel of Fun','Frozen Bloon','Happity','Boomerang','Zap','Box o Tacks','Ice Cave','Two Shots','Outback','Free Dart','Melting Steel','Fire and Ice','Run Away','Sunroof','Hard Core','Allsorts','Skim the Top','Frozen Helium','Pinball','Under the Lid','Free Lunch','Close Shave','Angle Chain','Crunch Time','Icecream Sandwich','Split Decision','Helium Juggle','The Fortress','Order and Chaos','Slice n Ice','Lean and Mean','Fragility','Hiss and Roar','Just So','Bonanza','Psychosis','Sleight of Hand'];
+        let pack = 0;
+
+        function buildLevels() {
+            gid('levelContainer').innerHTML = '';
+            for (let i = 0; i < 50; i++) {
+                let level = document.createElement('div');
+                level.classList.add('level');
+                level.style.backgroundColor = i%2==0?'#42AAF1':'#F5DB92';;
+                level.textContent = i+1;
+                level.onclick = () => {
+                    openVideo(i)
+                };
+                gid('levelContainer').appendChild(level);
+                setTimeout(()=>{level.style.transform = 'translateY(0px)'}, (50-i)*30);
+            };
+        };
+        
+        document.addEventListener('mousemove', (e)=>{
+            const hovered =  document.elementFromPoint(e.clientX, e.clientY);
+            if (hovered.className == 'level') {
+                tooltip.style.transition = '';
+                tooltip.style.opacity = 1;
+                tooltip.style.left = `${e.clientX}px`;
+                tooltip.style.top = `${e.clientY}px`;
+                tooltip.style.backgroundColor = hovered.style.backgroundColor;
+                tooltip.textContent = `Level ${hovered.textContent}: ${names[parseInt(hovered.textContent)-1]}`;
+            } else {
+                tooltip.style.transition = 'opacity 1s ease-in';
+                tooltip.style.opacity = 0;
+            };
+        });
+
+        function openVideo(i) {
+            if (video.hidden) {
+                video.hidden = false;
+                video.src = `vidpack1/${i+1}_${names[i].toLowerCase().replace(/[^a-z\s]/gi, '').replaceAll(' ','-')}.mp4`;
+                video.load();
+                video.play();
+            } else {
+                video.hidden = true;
+                video.pause();
+            }
+        };
+
+        document.addEventListener('click', (e)=>{
+            if (!video.hidden && e.target.className != 'level' && e.target.id != 'video') {
+                video.hidden = true;
+                video.pause();
+            }
+        });
+
+        function openMenu(x) {
+            if (x == 0 && pack == 0) {
+                alert('This is a collection of videos showing how to beat all of the levels in Bloons iOS.'+
+                '\n'+ "I made this because there doesn't seem to be any video footage of this game online."+
+                '\n'+ 'The videos are recorded with Light Touch on a 2nd Gen iPod Touch.'+
+                '\n'+ '-Site made by NerdBoy628')
+                return;
+            }
+            if (x == 0 || x == 4) {
+                pack = 0;
+                gid('mainMenu').hidden = false;
+                gid('levelSelect').hidden = true;
+            } else {
+                if (pack == 0) {
+                    buildLevels();
+                    gid('mainMenu').hidden = true;
+                    gid('levelSelect').hidden = false;
+                };
+                pack = x;
+                gid('prevPack').textContent = [,'Menu', 'Pack 1', 'Pack 2'][pack];
+                gid('nextPack').textContent = [,'Pack 2', 'Pack 3', 'Menu'][pack];
+                gid('currentPack').textContent = pack;
+            };
+            if (pack == 2 || pack == 3) {
+                alert("Videos for packs 2 and 3 haven't been recorded yet!")
+            }
+        };
+
+        gid('tabLeft').onclick = ()=>{ openMenu(pack-1) };
+        gid('tabRight').onclick = ()=>{ openMenu(pack+1) };
+
+    </script>
+</body></html>
