@@ -213,7 +213,7 @@
             if (video.hidden) {
                 video.hidden = false;
                 setTimeout(()=>{video.style.opacity = 1;video.style.transform = 'scale(1)'}, 1);
-                video.src = `vidpack1/${i+1}_${names[i].toLowerCase().replace(/[^a-z\s]/gi, '').replaceAll(' ','-')}.mp4`;
+                video.src = `vidpack${pack}/${i+1}_${names[pack-1][i].toLowerCase().replace(/[^a-z\s]/gi, '').replaceAll(' ','-')}.mp4`;
                 video.load();
                 video.play();
             } else {
